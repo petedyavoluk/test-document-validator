@@ -21,7 +21,14 @@ final readonly class ProhibitedWordsRule implements ValidationRuleInterface
         $errors = [];
 
         foreach ($this->words as $word) {
-            if ($word !== '' && mb_stripos($document->content, $word) !== false) {
+            $normalized = trim($word);
+            if ($normalized === '') {
+                continue;
+            }
+
+            $pattern = sprintf('/(?<!\p{L})%s(?!\p{L})/ui', preg_quote($normalized, '/'));
+
+            if (preg_match($pattern, $document->content) === 1) {
                 $errors[] = sprintf('Document content contains prohibited word: "%s".', $word);
             }
         }
